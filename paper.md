@@ -20,13 +20,16 @@ bibliography: paper.bib
 ---
 
 # Summary
-gammapy-plugin provides a plugin for the 3ML framework [@threeML] which enables joint Multi-Mission
-analysis of Very High Energy data via the state-of-the-art software in this field, gammapy [@gammapy].
+`gammapy-plugin` provides a plugin for the `threeML` framework [@threeML] which enables joint Multi-Mission
+analysis of IACT data via the state-of-the-art software in this field, gammapy [@gammapy].
+Compared to other efforts the 3ML approach imposes no additional approximations in the analysis
+pipeline but the ones from the instrument's software.
 
 # Statement of need
 Often MWL analysis of astrophysical sources rely on fitting flux points. For calculating
 flux points a model is needed (often something like a Powerlaw or Logparabola). They are 
-then only valid for this specific model and using them for fitting a  
+then only valid for this specific model and using them to infer data on a different model
+is intrinsically wrong, leading to unquantified uncertainties.
 While there are current efforts in the gammapy community to allow for MWL analysis their
 efforts are based on providing the data of all the different instrument in one common
 data format.
@@ -51,6 +54,9 @@ determining e.g. different emission mechanisms.
 As different models can often reproduce similar observations, systematics from e.g. using
 flux points produced for a different model, as little uncertainties as possible are 
 required to determine the best fitting model.
+
+In case of the current gammapy efforts the imposed constraints 
+E.g. 
 
 
 # Software design
@@ -83,7 +89,8 @@ Generative AI (namely GitHub Copilot and) was used for generating documentation,
 optimizing existing code and generating new features. No generative AI was used for 
 writing this manuscript.
 For the code the authors of the commits containing AI generated code take full 
-responsibility on functionality and security.
+responsibility on functionality and security. All pull requests on the main branch of
+the repository are reviewed by humans.
 
 # Acknowledgements
 

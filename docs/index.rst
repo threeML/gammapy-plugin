@@ -52,6 +52,8 @@ All contributions are more than welcome - consider opening up a pull request :)
    notebooks/converter.ipynb
    notebooks/am_in_gp.ipynb
 
+   CHANGELOG.md
+
    api/API.rst
 
 .. nblinkgallery::

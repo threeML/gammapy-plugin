@@ -27,7 +27,6 @@ requirements:
     - astromodels >=2.6.0
     - threeML >=2.6.0
     - gammapy >=2.0
-    - regions <0.12
 
 tests:
   - python:

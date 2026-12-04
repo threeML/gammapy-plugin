@@ -273,9 +273,18 @@ class GammapyLike(PluginPrototype):
 
     def get_number_of_data_points(self) -> np.int64:
         """
-        Return the number of data points in the datasets.
+        Return the number of unmasked data points in the datasets.
         """
-        return np.sum([np.prod(d.counts.data.shape) for d in self._datasets])
+        n_points = 0
+        for dataset in self._datasets:
+            mask = getattr(dataset, "mask", None)
+            if mask is None:
+                n_points += dataset.counts.data.size
+            else:
+                mask_data = np.asarray(getattr(mask, "data", mask), dtype=bool)
+                n_points += np.count_nonzero(mask_data)
+
+        return np.int64(n_points)
 
     @property
     def datasets(self) -> Datasets:
@@ -312,5 +321,4 @@ class GammapyLike(PluginPrototype):
     ) -> "ResidualPlot":
         self._likelihood_model_converted._update_parameters()
         self._update_background_models()
-
         return plot_model(self._datasets, *args, **kwargs)

@@ -310,5 +310,7 @@ class GammapyLike(PluginPrototype):
         *args,
         **kwargs,
     ) -> "ResidualPlot":
+        self._likelihood_model_converted._update_parameters()
+        self._update_background_models()
 
         return plot_model(self._datasets, *args, **kwargs)

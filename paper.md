@@ -20,37 +20,28 @@ bibliography: paper.bib
 ---
 
 # Summary
-In astrophysics the usual goal is to find a physical model describing the system one is
-observing. Data, taken by various instruments, allows to constrain the parameter space 
-of one model or to discriminate between multiple models, determining which is closer to
-the reality. While a model might be suitable to describe the source in one specific 
-energy range it might fail to do so for emission seen in other parts.
-Multiwavelength and -messenger observations therefore provide a powerful tool in finding
-a model or parameter space that is as close to the reality as possible, ruling out any
-options that fail to do so.
+A model that explains an astronomical source at one wavelength may fail at another.
+Combining observations from different instruments helps astrophysicsists distinguish
+between explanations for the source's emission.
 
-The here presented `gammapy-plugin` connects `gammapy`, a Python package for high level
-gamma-ray astronomy [@gammapy], with `threeML`, a framework for joint statistical 
-inference of multi-mission and -messenger data [@threeML]. This enables observations 
-from imaging atmospheric Cherenkov telescopes to contribute to a joint analysis with 
-other instruments, for which a `threeML` plugin exists. `gammapy` remains responsible for
-handling the instrument's data, response functions, forward folding and the likelihood 
-value calculation, while `threeML` takes care of the fitting or sampling.
+`gammapy-plugin` connects `gammapy`, a Python package for gamma-ray astronomy
+[@gammapy], to `threeML`, a framework for joint statistical analysis [@threeML].
+Researchers can use it to analyze observations from imaging atmospheric Cherenkov
+telescopes alongside data handled by other `threeML` plugins. Each analysis tool
+uses its own description of how the instrument responds to the source, while
+`threeML` uses the combined observations to constrain a shared source model.
 
 # Statement of need
-MWL analysis of astrophysical sources often rely on fitting flux points, as the data and
-model need to be in the same domain for a joint fit. For calculating flux points a model
-is needed or an ill-posed unfolding mechanism needs to be used. 
-Those flux pints are then only valid for this specific model and the parameter set used
-for calculating them. Subsequent fitting can therefore introduce model dependence and
-will not preserve the full statistical information available in the original dataset.
-
-Joint likelihood analysis offers an alternative: each dataset contributes a
-likelihood evaluated for a shared source model. In gamma-ray astronomy, this
-typically involves forward folding, in which predicted emission is transformed
-into expected counts using the instrument response. This allows source
-parameters to be constrained without first reducing each observation to a set
-of independently estimated flux points.
+Whether the parameters are fitted or sampled, the likelihood for each dataset must
+compare model predictions and measurements in the same space. One option is to
+estimate flux points from the observations and compare them with the model in
+photon space. Flux points typically assume a reference spectral shape within
+each energy bin and may retain less information than the
+original data-space likelihood. For count data, forward folding instead brings
+the model into measurement space: the photon spectrum is folded through the
+instrument response to predict counts, which are compared directly with the
+observations. This avoids attempting a third option which is to invert a
+generally non-invertible response, called unfolding.
 
 The target users of `gammapy-plugin` are researchers who prepare gamma-ray
 datasets with `gammapy` and wish to include them in `threeML` analyses. The package
@@ -59,54 +50,73 @@ with `astromodels` [@astromodels], which `threeML` uses for inference. Its purpo
 not to replace either framework, but to make their capabilities available in a
 shared workflow. One scientific application is constraining high-energy emission
 components using gamma-ray observations together with measurements at other
-wavelengths.
+wavelengths, e.g. determining the contributions from synchrotron and inverse Compton
+emission in pulsar wind nebulae and using the combined measurements to help
+constrain the nebular magnetic field.
 
 # State of the field
-Joint multiwavelength analysis in astrophysics plays a crucial role in constraining and
-determining e.g. different emission mechanisms.
-As different models can often reproduce similar observations, systematics from e.g. using
-flux points produced for a different model, as little uncertainties as possible are 
-required to determine the best fitting model.
+`gammapy-mwl` [@gammapy_mwl] extends the range of
+observations that can be analyzed jointly within `gammapy`. In this approach,
+each observation must be represented by a `gammapy` dataset, with instrument-response
+evaluation and likelihood calculations implemented through that dataset interface.
+Supporting an instrument whose response or data representation does not map readily
+onto the existing dataset types can therefore require substantial adaptation.
 
-In case of the current gammapy efforts the imposed constraints 
-E.g. 
-
+`threeML` places the common interface at the likelihood level [@threeML]. Each
+plugin can retain its own data representation and response calculations while
+evaluating a likelihood contribution for a shared source model. Examples include
+`BALROG` [@balrog] for Fermi/GBM and `PySPI` [@pyspi] for INTEGRAL/SPI.
+The COSI mission's high-level analysis software, `cosipy` [@cosipy],
+similarly integrates with `threeML`
+for joint analyses. `gammapy-plugin` brings `gammapy` datasets into this
+ecosystem, so their likelihood contributions can be combined with those from other
+plugins without porting those instruments' response calculations into `gammapy`.
+Extending the dataset support in `gammapy-mwl` would broaden what can be analyzed
+within `gammapy`; a `threeML` plugin instead makes the likelihoods for existing
+`gammapy` datasets available alongside those of other backends.
 
 # Software design
-The general software design follows the `threeML` approach of a plugin:
-A model describing the region of interest gets passed to the plugin. The plugin then takes
-care of folding that model through the relevant instrument responses and calculates the 
-loglikelihood value for that realization.
+The design separates source-model translation from instrument-response evaluation
+and statistical calculations. At each likelihood evaluation, `threeML` supplies
+the current parameters of the shared source model. The plugin synchronizes the
+corresponding `gammapy` model parameters and delegates forward folding and
+fit-statistic calculation to `gammapy`, returning the resulting log-likelihood
+contribution to `threeML`.
 
-In the case of `gammapy-plugin` those steps are fully performed by `gammapy` itself.
-The main task of this plugin is to convert the `astromodels` [@astromodels] model into a
-`gammapy` model and updating the parameters in the latter when they get changed during the
-fitting process. A converter class taking care of this is provided with the plugin and
-its `update` method gets called at each likelihood evaluation. The converter is desgined
-in such a way, that the reverse updating (setting a value of a parameter in the converted
-`gammapy` model) is direclty changing the value of the associated `astromodels` parameter.
-This therefore allows for using `astromodels` for modelling and using `gammapy` for 
-fitting as well instead of `threeML`.
+Reusing `gammapy`'s dataset machinery avoids maintaining a second implementation
+of its response evaluation and statistics. The trade-off is that the interface
+depends on compatible dataset and model representations and must preserve
+parameter values, units, and conventions across the two frameworks. Model
+translation and parameter synchronization, rather than a new response or
+inference algorithm, are therefore the central responsibilities of the package.
 
-Future work will also add a reverse converter, allowing to convert an `gammapy` model
-into an `astromodels` model, for one enabling reuse of already existing `gammapy` models
-in a `threeML` analysis and second using `gammapy`'s catalog functionalities to build an
-`astromodels` model.
+A converter exposes `astromodels` [@astromodels], `threeML`'s modelling package, source
+models  through `gammapy`'s model interfaces. Linked parameters also propagate changes
+made in the converted `gammapy` model back to the corresponding `astromodels` 
+parameters, including conversion between compatible units. This permits an `astromodels`
+model to be fitted with `gammapy` as well as used in a `threeML` analysis.
+
+This two-way parameter linkage is distinct from converting an arbitrary native
+`gammapy` model into an `astromodels` model. Such a reverse converter remains
+future work and would enable reuse of existing `gammapy` models and
+catalog-based model construction in `threeML`.
 
 # Research impact statement
+The repository includes a worked notebook that demonstrates a joint Bayesian fit
+to public HAWC and H.E.S.S. observations of the Crab Nebula. The HAWC Accelerated
+Likelihood plugin (`HAL`) [@hal] evaluates the HAWC likelihood, and `gammapy`
+evaluates the H.E.S.S. likelihood through `gammapy-plugin`. `threeML` combines the
+two likelihoods to fit a shared spectral model.
 
-To ensure that the plugin does not alter the results, unit and integration tests against
-the native `gammapy` results are performed and automatically run with continuous 
-integration workflows.
-
-The repository provides a worked spectral-analysis example using public
-H.E.S.S. observations of the Crab Nebula. The example follows a `gammapy`
-dataset-preparation workflow and performs Bayesian inference through `threeML`.
-Together with the end-to-end spectral tests, this provides inspectable material
-for evaluating the interface in a concrete astronomical analysis.
+Validation combines unit tests of the interface with end-to-end spectral tests.
+A Crab Nebula fit compares the fitted power-law spectral index obtained with a
+converted `astromodels` model against that obtained with a native `gammapy`
+model. Bayesian spectral tests for the Crab Nebula and
+PKS 2155-304 compare inferred power-law indices and normalizations against
+reference values from a previous validation of the same data analyzed with `gammapy` 
+against proven IACT analysis tools [@gammapy-val]. 
 
 # AI usage disclosure
-
 GitHub Copilot was used to assist with documentation, modifications and optimization to
 existing code, and implementation of new features. OpenAI GPT-6.2 Sol, accessed through
 OpenCode, was used to analyze and revise the language and structure of this
@@ -114,8 +124,8 @@ manuscript.
 
 The authors of the code remain responsible for the accuracy, originality, licensing, and
 ethical and legal compliance of the submitted materials. Changes to the main branch
-of the repository require a pull request that is reviewed by a human member of the `threeML`
-team before merging.
+of the repository require a pull request that is reviewed by a human member of the
+`threeML` team before merging.
 
 # Acknowledgements
 

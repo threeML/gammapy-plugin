@@ -20,10 +20,22 @@ bibliography: paper.bib
 ---
 
 # Summary
-`gammapy-plugin` provides a plugin for the `threeML` framework [@threeML] which enables joint Multi-Mission
-analysis of IACT data via the state-of-the-art software in this field, gammapy [@gammapy].
-Compared to other efforts the 3ML approach imposes no additional approximations in the analysis
-pipeline but the ones from the instrument's software.
+In astrophysics the usual goal is to find a physical model describing the system one is
+observing. Data, taken by various instruments, allows to constrain the parameter space 
+of one model or to discriminate between multiple models, determining which is closer to
+the reality. While a model might be suitable to describe the source in one specific 
+energy range it might fail to do so for emission seen in other parts.
+Multiwavelength and -messenger observations therefore provide a powerful tool in finding
+a model or parameter space that is as close to the reality as possible, ruling out any
+options that fail to do so.
+
+The here presented `gammapy-plugin` connects `gammapy`, a Python package for high level
+gamma-ray astronomy [@gammapy], with `threeML`, a framework for joint statistical 
+inference of multi-mission and -messenger data [@threeML]. This enables observations 
+from imaging atmospheric Cherenkov telescopes to contribute to a joint analysis with 
+other instruments, for which a `threeML` plugin exists.`gammapy` remains responsible for
+handling the instrument's data, response functions, forward folding and the likelihood 
+value calculation, while `threeML` takes care of the fitting or sampling.
 
 # Statement of need
 Often MWL analysis of astrophysical sources rely on fitting flux points. For calculating

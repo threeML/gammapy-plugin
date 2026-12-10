@@ -1,5 +1,5 @@
 ---
-title: 'gammapy-plugin: Including IACT data in threeML'
+title: 'gammapy-plugin: Integrating gammapy datasets into threeML for joint astrophysical inference'
 tags:
   - python
   - astronomy

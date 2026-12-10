@@ -79,7 +79,7 @@ care of folding that model through the relevant instrument responses and calcula
 loglikelihood value for that realization.
 
 In the case of the gammapy-plugin those steps are fully performed by gammapy itself.
-The main task of this plugin is to convert the astromodels' [@astromodel] model into a 
+The main task of this plugin is to convert the astromodels' [@astromodels] model into a 
 gammapy model and updating the parameters in the latter when they get changed during the
 fitting process. A converter class taking care of this is provided with the plugin and
 its `update` method gets called at each likelihood evaluation. The converter is desgined

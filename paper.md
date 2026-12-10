@@ -89,11 +89,16 @@ This will allow for modelling using astromodels
 
 
 # Research impact statement
-This plugin allows e.g. for joint analysis of IACT data with the native HAL plugin, a direct
-interface to `fermipy` as well as the unbinned likelihood analysis for Fermi/LAT natively.
 
+To ensure that the plugin does not alter the results, unit and integration tests against
+the native `gammapy` results are performed and automatically run with continuous 
+integration workflows.
 
-# Mathematics
+The repository provides a worked spectral-analysis example using public
+H.E.S.S. observations of the Crab Nebula. The example follows a Gammapy
+dataset-preparation workflow and performs Bayesian inference through threeML.
+Together with the end-to-end spectral tests, this provides inspectable material
+for evaluating the interface in a concrete astronomical analysis.
 
 # AI usage disclosure
 

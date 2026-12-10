@@ -33,7 +33,7 @@ The here presented `gammapy-plugin` connects `gammapy`, a Python package for hig
 gamma-ray astronomy [@gammapy], with `threeML`, a framework for joint statistical 
 inference of multi-mission and -messenger data [@threeML]. This enables observations 
 from imaging atmospheric Cherenkov telescopes to contribute to a joint analysis with 
-other instruments, for which a `threeML` plugin exists.`gammapy` remains responsible for
+other instruments, for which a `threeML` plugin exists. `gammapy` remains responsible for
 handling the instrument's data, response functions, forward folding and the likelihood 
 value calculation, while `threeML` takes care of the fitting or sampling.
 
@@ -53,9 +53,9 @@ parameters to be constrained without first reducing each observation to a set
 of independently estimated flux points.
 
 The target users of `gammapy-plugin` are researchers who prepare gamma-ray
-datasets with Gammapy and wish to include them in threeML analyses. The package
-provides the interface between Gammapy datasets and the source models defined
-with astromodels [@astromodels], which threeML uses for inference. Its purpose is
+datasets with `gammapy` and wish to include them in `threeML` analyses. The package
+provides the interface between `gammapy` datasets and the source models defined
+with `astromodels` [@astromodels], which `threeML` uses for inference. Its purpose is
 not to replace either framework, but to make their capabilities available in a
 shared workflow. One scientific application is constraining high-energy emission
 components using gamma-ray observations together with measurements at other
@@ -73,14 +73,14 @@ E.g.
 
 
 # Software design
-The general software design follows the 3ML approach of a plugin:
+The general software design follows the `threeML` approach of a plugin:
 A model describing the region of interest gets passed to the plugin. The plugin then takes
 care of folding that model through the relevant instrument responses and calculates the 
 loglikelihood value for that realization.
 
-In the case of the gammapy-plugin those steps are fully performed by gammapy itself.
-The main task of this plugin is to convert the astromodels' [@astromodels] model into a 
-gammapy model and updating the parameters in the latter when they get changed during the
+In the case of `gammapy-plugin` those steps are fully performed by `gammapy` itself.
+The main task of this plugin is to convert the `astromodels` [@astromodels] model into a
+`gammapy` model and updating the parameters in the latter when they get changed during the
 fitting process. A converter class taking care of this is provided with the plugin and
 its `update` method gets called at each likelihood evaluation. The converter is desgined
 in such a way, that the reverse updating (setting a value of a parameter in the converted
@@ -91,7 +91,7 @@ fitting as well instead of `threeML`.
 Future work will also add a reverse converter, allowing to convert an `gammapy` model
 into an `astromodels` model, for one enabling reuse of already existing `gammapy` models
 in a `threeML` analysis and second using `gammapy`'s catalog functionalities to build an
-astromodels model.
+`astromodels` model.
 
 # Research impact statement
 
@@ -100,8 +100,8 @@ the native `gammapy` results are performed and automatically run with continuous
 integration workflows.
 
 The repository provides a worked spectral-analysis example using public
-H.E.S.S. observations of the Crab Nebula. The example follows a Gammapy
-dataset-preparation workflow and performs Bayesian inference through threeML.
+H.E.S.S. observations of the Crab Nebula. The example follows a `gammapy`
+dataset-preparation workflow and performs Bayesian inference through `threeML`.
 Together with the end-to-end spectral tests, this provides inspectable material
 for evaluating the interface in a concrete astronomical analysis.
 
@@ -114,7 +114,7 @@ manuscript.
 
 The authors of the code remain responsible for the accuracy, originality, licensing, and
 ethical and legal compliance of the submitted materials. Changes to the main branch
-of the repository require a pull request that is reviewed by a human member of the threeML
+of the repository require a pull request that is reviewed by a human member of the `threeML`
 team before merging.
 
 # Acknowledgements

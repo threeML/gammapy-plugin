@@ -9,7 +9,6 @@ tags:
 authors:
   - name: Tobias Preis
     orcid: 0009-0001-7110-6764
-    equal-contrib: true
     affiliation: 1
 affiliations: 
  - name: University of Innsbruck
@@ -27,13 +26,15 @@ between explanations for the source's emission.
 `gammapy-plugin` connects `gammapy`, a Python package for gamma-ray astronomy
 [@gammapy], to `threeML`, a framework for joint statistical analysis [@threeML].
 Researchers can use it to analyze observations from imaging atmospheric Cherenkov
-telescopes alongside data handled by other `threeML` plugins. Each analysis tool
-uses its own description of how the instrument responds to the source, while
-`threeML` uses the combined observations to constrain a shared source model.
+telescopes alongside data from different instruments handled by other `threeML` plugins.
+Each plugin provides an interface to an official analysis tool using the instrument specific
+description of how the instrument responds to the source, while
+`threeML` then uses the combined observations to constrain a shared source model.
 
 # Statement of need
 Whether the parameters are fitted or sampled, the likelihood for each dataset must
-compare model predictions and measurements in the same space. One option is to
+compare model predictions and measurements in the same space, either the physical photon
+space of the model or the counts space of the instrument. One option is to
 estimate flux points from the observations and compare them with the model in
 photon space. Flux points typically assume a reference spectral shape within
 each energy bin and may retain less information than the
@@ -55,17 +56,20 @@ emission in pulsar wind nebulae and using the combined measurements to help
 constrain the nebular magnetic field.
 
 # State of the field
-`gammapy-mwl` [@gammapy_mwl] extends the range of
+`gammapy-mwl`[^1] extends the range of
 observations that can be analyzed jointly within `gammapy`. In this approach,
 each observation must be represented by a `gammapy` dataset, with instrument-response
 evaluation and likelihood calculations implemented through that dataset interface.
 Supporting an instrument whose response or data representation does not map readily
-onto the existing dataset types can therefore require substantial adaptation.
+onto the existing structures can therefore require substantial adaptation or is limited
+to approximations.
 
 `threeML` places the common interface at the likelihood level [@threeML]. Each
 plugin can retain its own data representation and response calculations while
 evaluating a likelihood contribution for a shared source model. Examples include
-`BALROG` [@balrog] for Fermi/GBM and `PySPI` [@pyspi] for INTEGRAL/SPI.
+`BALROG` [@balrog] for Fermi/GBM, which is used to localize Gamma-ray bursts and 
+recalculates the response of the non-imaging instrument for every new position in the 
+sky in the sampling process, and `PySPI` [@pyspi] for INTEGRAL/SPI.
 The COSI mission's high-level analysis software, `cosipy` [@cosipy],
 similarly integrates with `threeML`
 for joint analyses. `gammapy-plugin` brings `gammapy` datasets into this
@@ -90,8 +94,8 @@ parameter values, units, and conventions across the two frameworks. Model
 translation and parameter synchronization, rather than a new response or
 inference algorithm, are therefore the central responsibilities of the package.
 
-A converter exposes `astromodels` [@astromodels], `threeML`'s modelling package, source
-models  through `gammapy`'s model interfaces. Linked parameters also propagate changes
+A converter exposes `astromodels` source models  through `gammapy`'s model interfaces. 
+Linked parameters also propagate changes
 made in the converted `gammapy` model back to the corresponding `astromodels` 
 parameters, including conversion between compatible units. This permits an `astromodels`
 model to be fitted with `gammapy` as well as used in a `threeML` analysis.
@@ -130,3 +134,5 @@ of the repository require a pull request that is reviewed by a human member of t
 # Acknowledgements
 
 # References
+
+[^1]: [https://github.com/gammapy/gammapy-mwl](https://github.com/gammapy/gammapy-mwl)

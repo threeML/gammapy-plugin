@@ -38,27 +38,28 @@ handling the instrument's data, response functions, forward folding and the like
 value calculation, while `threeML` takes care of the fitting or sampling.
 
 # Statement of need
-Often MWL analysis of astrophysical sources rely on fitting flux points. For calculating
-flux points a model is needed (often something like a Powerlaw or Logparabola). They are 
-then only valid for this specific model and using them to infer data on a different model
-is intrinsically wrong, leading to unquantified uncertainties.
-While there are current efforts in the gammapy community to allow for MWL analysis their
-efforts are based on providing the data of all the different instrument in one common
-data format.
-3ML tries to solve this problem differently, while it also supports common data formats
-like OGIP:
-The approach is a plugin based framework, where each instrument has its own plugin, which 
-acts as an interface to the official instrument software.
-The plugin gets handed a model with the sole task of evaluating it using the official software
-and return a loglikelihood value which 3ML then uses for fitting or sampling.
-This approach allows to fully exploit an instrument's capabilities without being restricted
-by constraints imposed by a common data format.
-The latter is getting more relevant with e.g. polarization data or different messengers
-like neutrinos.
+MWL analysis of astrophysical sources often rely on fitting flux points, as the data and
+model need to be in the same domain for a joint fit. For calculating flux points a model
+is needed or an ill-posed unfolding mechanism needs to be used. 
+Those flux pints are then only valid for this specific model and the parameter set used
+for calculating them. Subsequent fitting can therefore introduce model dependence and
+will not preserve the full statistical information available in the original dataset.
 
-Including data from IACT instruments like e.g. H.E.S.S., MAGIC, Veritas or the upcoming
-CTAO in 3ML allows to directly fit and sample physical models e.g. constraining thehigh-energy
-inverse compton component using a forward folding approach.
+Joint likelihood analysis offers an alternative: each dataset contributes a
+likelihood evaluated for a shared source model. In gamma-ray astronomy, this
+typically involves forward folding, in which predicted emission is transformed
+into expected counts using the instrument response. This allows source
+parameters to be constrained without first reducing each observation to a set
+of independently estimated flux points.
+
+The target users of `gammapy-plugin` are researchers who prepare gamma-ray
+datasets with Gammapy and wish to include them in threeML analyses. The package
+provides the interface between Gammapy datasets and the source models defined
+with astromodels [@astromodels], which threeML uses for inference. Its purpose is
+not to replace either framework, but to make their capabilities available in a
+shared workflow. One scientific application is constraining high-energy emission
+components using gamma-ray observations together with measurements at other
+wavelengths.
 
 # State of the field
 Joint multiwavelength analysis in astrophysics plays a crucial role in constraining and

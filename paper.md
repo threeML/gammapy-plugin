@@ -8,14 +8,14 @@ tags:
   - iact
 authors:
   - name: Tobias Preis
-    orcid: 0000-0000-0000-0000
+    orcid: 0009-0001-7110-6764
     equal-contrib: true
     affiliation: 1
 affiliations: 
  - name: University of Innsbruck
    index: 1
 
-date: 
+date:  10 December 2026
 bibliography: paper.bib
 ---
 

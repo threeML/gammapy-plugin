@@ -102,12 +102,15 @@ for evaluating the interface in a concrete astronomical analysis.
 
 # AI usage disclosure
 
-Generative AI (namely GitHub Copilot and) was used for generating documentation,
-optimizing existing code and generating new features. No generative AI was used for 
-writing this manuscript.
-For the code the authors of the commits containing AI generated code take full 
-responsibility on functionality and security. All pull requests on the main branch of
-the repository are reviewed by humans.
+GitHub Copilot was used to assist with documentation, modifications and optimization to
+existing code, and implementation of new features. OpenAI GPT-6.2 Sol, accessed through
+OpenCode, was used to analyze and revise the language and structure of this
+manuscript.
+
+The authors of the code remain responsible for the accuracy, originality, licensing, and
+ethical and legal compliance of the submitted materials. Changes to the main branch
+of the repository require a pull request that is reviewed by a human member of the threeML
+team before merging.
 
 # Acknowledgements
 

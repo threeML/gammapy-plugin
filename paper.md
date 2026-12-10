@@ -74,20 +74,24 @@ E.g.
 
 # Software design
 The general software design follows the 3ML approach of a plugin:
-A model describing the region of interest gets passed to the plugin which then takes
-care of folding the model through the relevant instrument responses and calculates the 
+A model describing the region of interest gets passed to the plugin. The plugin then takes
+care of folding that model through the relevant instrument responses and calculates the 
 loglikelihood value for that realization.
 
 In the case of the gammapy-plugin those steps are fully performed by gammapy itself.
-The main task of this plugin is to convert the astromodels' [@astromodel] model into a gammapy model
-and updating the parameters in the latter when they get changed during the fitting process.
-A converter class taking care of this is provided with the plugin and its `update` method
-gets called at each likelihood evaluation.
+The main task of this plugin is to convert the astromodels' [@astromodel] model into a 
+gammapy model and updating the parameters in the latter when they get changed during the
+fitting process. A converter class taking care of this is provided with the plugin and
+its `update` method gets called at each likelihood evaluation. The converter is desgined
+in such a way, that the reverse updating (setting a value of a parameter in the converted
+`gammapy` model) is direclty changing the value of the associated `astromodels` parameter.
+This therefore allows for using `astromodels` for modelling and using `gammapy` for 
+fitting as well instead of `threeML`.
 
-Future versions will also allow for a reverse model converter as well as updating the 
-astromodel's parameters by setting the corresponding gammapy parameters.
-This will allow for modelling using astromodels
-
+Future work will also add a reverse converter, allowing to convert an `gammapy` model
+into an `astromodels` model, for one enabling reuse of already existing `gammapy` models
+in a `threeML` analysis and second using `gammapy`'s catalog functionalities to build an
+astromodels model.
 
 # Research impact statement
 

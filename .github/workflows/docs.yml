@@ -37,14 +37,13 @@ jobs:
             use-only-tar-bz2: false
             channel-priority: true
       - name: Install dependencies
+        shell: bash -el {0}
         run: |
           pip install -e .
-          pip install git+https://github.com/threeml/hawc_hal.git
 
       - name: Execute the notebooks
-        shell: bash -l {0}
+        shell: bash -el {0}
         run: |
-          set -e
           export GAMMAPY_DATA="/home/runner/work/gammapy_data"
           mkdir -p $GAMMAPY_DATA
           git clone https://github.com/gammapy/gammapy-data.git $GAMMAPY_DATA

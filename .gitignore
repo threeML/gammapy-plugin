@@ -1,5 +1,6 @@
 docs/notebooks/*
 docs/md_docs/chains
+docs/md_docs/*.hd5
 examples/*_run
 gammapy_plugin/data/test/
 gammapy_plugin/_version.py

@@ -1,0 +1,33 @@
+name: docs_env
+channels:
+  - threeml
+  - conda-forge
+
+dependencies:
+  - pip
+  - threeml::astromodels >=2.6.0
+  - threeml::threeML >=2.6.0
+  - pandas<3.0.0
+  - pytables
+  - reproject
+  - uproot
+  - awkward
+  - h5py
+  - black
+  - myst-parser
+  - sphinx-gallery
+  - numpy
+  - nbsphinx
+  - numpy
+  - numba
+  - sphinx-copybutton
+  - jupytext
+  - furo
+  - ipywidgets
+  - pip:
+      - future
+      - git+https://github.com/threeml/hawc_hal.git
+      - sphinxcontrib-email
+
+
+

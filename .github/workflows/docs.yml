@@ -8,6 +8,7 @@ on:
   pull_request:
     branches:
       - main
+      - dev
   release:
 
 permissions:
@@ -24,22 +25,25 @@ jobs:
         run: |
           SHA="${{ github.event.pull_request.head.sha || github.sha }}"
           echo "SHA=$SHA" >> "$GITHUB_ENV"
-
-      - name: Set up Python
-        uses: actions/setup-python@v6
+      - name: "Setup Conda"
+        uses: conda-incubator/setup-miniconda@v4
         with:
-          python-version: 3.13
-
+            activate-environment: "docs_env"
+            auto-activate-base: false
+            miniforge-version: latest
+            python-version: "3.13"
+            auto-update-conda: true
+            environment-file: "ci/environment_docs.yml"
+            use-only-tar-bz2: false
+            channel-priority: true
       - name: Install dependencies
+        shell: bash -el {0}
         run: |
-          pip install black ultranest
           pip install -e .
-          pip install -r docs/requirements.txt
 
       - name: Execute the notebooks
-        shell: bash -l {0}
+        shell: bash -el {0}
         run: |
-          set -e
           export GAMMAPY_DATA="/home/runner/work/gammapy_data"
           mkdir -p $GAMMAPY_DATA
           git clone https://github.com/gammapy/gammapy-data.git $GAMMAPY_DATA

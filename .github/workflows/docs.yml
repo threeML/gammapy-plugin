@@ -24,17 +24,22 @@ jobs:
         run: |
           SHA="${{ github.event.pull_request.head.sha || github.sha }}"
           echo "SHA=$SHA" >> "$GITHUB_ENV"
-
-      - name: Set up Python
-        uses: actions/setup-python@v6
+      - name: "Setup Conda"
+      - uses: conda-incubator/setup-miniconda@v4
         with:
-          python-version: 3.13
-
+            activate-environment: "docs_env"
+            auto-activate-base: false
+            miniforge-version: latest
+            python-version: "3.13"
+            auto-update-conda: true
+            environment-file: "ci/environment_hal.yml"
+            use-only-tar-bz2: false
+            channel-priority: true
       - name: Install dependencies
         run: |
-          pip install black ultranest
           pip install -e .
           pip install -r docs/requirements.txt
+          pip install git+https://github.com/threeml/hawc_hal.git
 
       - name: Execute the notebooks
         shell: bash -l {0}

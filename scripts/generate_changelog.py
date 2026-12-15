@@ -50,7 +50,7 @@ def generate_base_changelog(future_release, output_path):
 
 
 def reformat_base_changelog(file):
-    with open(file, "r", encoding="utf-8") as f:
+    with open(file, encoding="utf-8") as f:
         lines = f.readlines()
     full_text = []
     current_release = None

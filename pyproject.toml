@@ -1,6 +1,6 @@
 [build-system]
-requires = ["setuptools>=80", "setuptools-scm>=8"]
-build-backend = "setuptools.build_meta"
+requires = ["hatchling", "hatch-vcs"]
+build-backend = "hatchling.build"
 
 [project]
 name = "gammapy_plugin"
@@ -8,7 +8,6 @@ description = "The gammapy plugin for 3ML"
 readme = "README.md"
 authors = [
 	{name="Tobias Preis",email="tobias.preis@uibk.ac.at"},
-	{name="J. Michael Burgess",email="jburgess@mpe.mpg.de"}
 ]
 maintainers = [ 
 	{name="Tobias Preis",email="tobias.preis@uibk.ac.at"}
@@ -24,6 +23,7 @@ classifiers = [
     "Programming Language :: Python :: 3.13",
     "Topic :: Scientific/Engineering :: Physics",
 ]
+requires-python = ">=3.12"
 dynamic = ["version"]
 dependencies = [
     "numpy",
@@ -43,39 +43,69 @@ tests = [
 ]
 all = ["gammapy_plugin[tests]"]
 
+[dependency-groups]
+dev = [
+    "ruff",
+    "pre-commit",
+    "twine",
+    "ultranest>=4.6.3",
+]
+docs = [
+    "sphinx",
+    "myst-parser",
+    "sphinx-gallery",
+    "nbsphinx",
+    "numba",
+    "sphinx-copybutton",
+    "sphinxcontrib-email",
+    "jupytext",
+    "furo",
+    "ipywidgets",
+]
+
 [project.urls]
 Homepage = "https://github.com/threeML/gammapy-plugin"
 Issues = "https://github.com/threeML/gammapy-plugin/issues"
 
+[tool.hatch.version]
+source = "vcs"
 
-[tool.setuptools]
-include-package-data = true
+[tool.hatch.build.hooks.vcs]
+version-file = "gammapy_plugin/_version.py"
 
-[tool.setuptools.packages.find]
-include = ["gammapy_plugin", "gammapy_plugin.*"]
+[tool.hatch.build.targets.wheel]
+packages = ["gammapy_plugin"]
 
-[tool.setuptools.package-data]
-"gammapy_plugin.data.datasets" =  ["*.py","*.fits"]
+[tool.hatch.build.targets.sdist]
+include = [
+    "/gammapy_plugin",
+    "/pyproject.toml",
+    "/README.md",
+    "/LICENSE",
+]
 
-[tool.setuptools_scm]
-# Configure custom options here (version schemes, file writing, etc.)
-version_file = "gammapy_plugin/_version.py"
-
-# Example: Git-specific configuration
-[tool.setuptools_scm.scm.git]
-pre_parse = "fail_on_missing_submodules"  # Fail if submodules are not initialized
-describe_command = "git describe --dirty --tags --long --exclude *js*"  # Custom Git describe command
 
 [tool.pytest]
 addopts = ["--color=yes","-ra"]
 testpaths = ["gammapy_plugin/test"]
 
-[tool.isort]
-profile = "black"
-
 [tool.ruff]
 line-length = 88
-indent-width = 4
+target-version = "py313"
 
 [tool.ruff.lint]
+select = [
+    "E4",     # Imports
+    "E7",     # Statements
+    "E9",     # Runtime errors
+    "F",      # Pyflakes
+    "I",      # isort
+    "UP",     # pyupgrade
+    "B",      # flake8-bugbear
+    "RUF",    # Ruff-specific rules
+]
 ignore = ["RUF012"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["gammapy_plugin"]
+

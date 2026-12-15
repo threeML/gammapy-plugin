@@ -10,9 +10,13 @@ authors:
   - name: Tobias Preis
     orcid: 0009-0001-7110-6764
     affiliation: 1
+  - name: Sajan Kumar
+    affiliation: 2
 affiliations: 
- - name: University of Innsbruck
-   index: 1
+  - name: University of Innsbruck, Department of Astrophysics and Particle Physics, Technikerstraße 25, 6020 Innsbruck, Austria
+    index: 1
+  - name: Department of Physics and Astronomy and the Bartol Research Institute, University of Delaware, Newark, DE 19716, USA
+    index: 2
 
 date:  10 December 2026
 bibliography: paper.bib
@@ -132,6 +136,9 @@ of the repository require a pull request that is reviewed by a human member of t
 `threeML` team before merging.
 
 # Acknowledgements
+We are greateful for the contributions of Anjana Talluri in the early stages of the 
+project and for Nicola Omodei and Niccoló di Lalla for insightful conversations during
+the development process.
 
 # References
 

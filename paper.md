@@ -11,11 +11,12 @@ authors:
     orcid: 0009-0001-7110-6764
     affiliation: 1
   - name: Sajan Kumar
+    orcid: 0000-0002-5167-1221
     affiliation: 2
 affiliations: 
   - name: University of Innsbruck, Department of Astrophysics and Particle Physics, Technikerstraße 25, 6020 Innsbruck, Austria
     index: 1
-  - name: Department of Physics and Astronomy and the Bartol Research Institute, University of Delaware, Newark, DE 19716, USA
+  - name: Department of Physics and Astronomy, University of Maryland, College Park, Maryland 20742, USA
     index: 2
 
 date:  10 December 2026

@@ -2,7 +2,8 @@ import astropy.units as u
 import numpy as np
 import pytest
 from astromodels.core.sky_direction import SkyDirection
-from astromodels.functions import Gaussian_on_sphere, Powerlaw
+from astromodels.functions import Gaussian_on_sphere, Log_parabola, Powerlaw
+from gammapy.modeling.models import SpectralModel
 
 from gammapy_plugin.models import (
     PointSourceModelConverted,
@@ -94,6 +95,44 @@ def test_spectral_model_integral_multiple_components():
 
     assert actual.unit == spec._integral_unit
     assert np.isclose(actual.value, expected.to_value(spec._integral_unit))
+
+
+def test_spectral_model_integral_uses_vectorised_analytic_integral(monkeypatch):
+    pl = Powerlaw()
+    pl.set_units(u.keV, u.Unit("keV-1 cm-2 s-1"))
+    spec = SpectralModelConverted(pl)
+
+    def no_numeric(*args, **kwargs):
+        raise AssertionError("numerical integration used for a power law")
+
+    monkeypatch.setattr(SpectralModel, "integral", no_numeric)
+    edges = np.geomspace(0.1, 100, 21) * u.TeV
+    result = spec.integral(edges[:-1], edges[1:])
+    assert result.shape == (20,)
+
+
+def test_spectral_model_integral_numeric_fallback():
+    lp = Log_parabola()
+    lp.set_units(u.keV, u.Unit("keV-1 cm-2 s-1"))
+    lp.piv.value = 1e9
+    lp.alpha.value = -2.5
+    lp.beta.value = 0.2
+    spec = SpectralModelConverted(lp)
+
+    edges = np.geomspace(0.5, 50, 11) * u.TeV
+    result = spec.integral(edges[:-1], edges[1:])
+    expected = u.Quantity(
+        [
+            lp.integrate(lo, hi).to_value(spec._integral_unit)
+            for lo, hi in zip(edges[:-1], edges[1:], strict=True)
+        ],
+        spec._integral_unit,
+    )
+    assert result.unit == spec._integral_unit
+    assert np.allclose(result.value, expected.value, rtol=1e-4)
+
+    # gammapy integration options are accepted, not passed on to scipy
+    spec.integral(edges[:-1], edges[1:], ndecade=50)
 
 
 def test_spatial_model_converted():

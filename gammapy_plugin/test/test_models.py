@@ -47,7 +47,7 @@ def test_spectral_model_converted():
         pl2 = Powerlaw()
         spec_comps = SpectralModelConverted([pl1, pl2])
 
-    with pytest.raises(AssertionError):
+    with pytest.raises(u.UnitConversionError):
         pl2 = Powerlaw()
         pl2.set_units(u.TeV, None)
         spec_comps = SpectralModelConverted([pl1, pl2])

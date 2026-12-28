@@ -35,9 +35,10 @@ class AstromodelConverter:
         :param convert_ps: convert PointSources to a PointSpatialModel, optional
         :type convert_ps: bool
         """
-        assert isinstance(model, Model), (
-            "AstromodelConverter needs an astromodels Model"
-        )
+        if not isinstance(model, Model):
+            raise TypeError(
+                f"AstromodelConverter needs an astromodels Model, not {type(model)}"
+            )
         self._astromodel_model = model
         if frame is not None:
             self._frame = frame
@@ -263,7 +264,8 @@ class GammapyConverter:  # pragma: no cover
     """Takes a gammapy SkyModel and transforms it into a astromodels Model."""
 
     def __init__(self, model: SkyModel) -> None:
-        assert isinstance(model, SkyModel), "You must provide a gammapy.model.SkyModel"
+        if not isinstance(model, SkyModel):
+            raise TypeError("You must provide a gammapy.model.SkyModel")
         self._sky_model = model
         raise NotImplementedError("Sorry this is not yet a feature :(")
 

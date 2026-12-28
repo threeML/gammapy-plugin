@@ -36,9 +36,10 @@ class SpatialModelConverted(SpatialModel):
 
         """
         log.debug("type of spatial function: " + str(type(function)))
-        assert issubclass(type(function), Function), (
-            "function must be astromodels function"
-        )
+        if not isinstance(function, Function):
+            raise TypeError(
+                f"function must be an astromodels Function, not {type(function)}"
+            )
         self._astromodel_function = function
         # self._source_name = self._astromodel_function.name
         if frame is None:
@@ -101,9 +102,10 @@ class PointSourceModelConverted(PointSpatialModel):
     tag = ["PointSourceModelConverted", "ps_conv"]
 
     def __init__(self, sky_position: SkyDirection, frame: str):
-        assert isinstance(sky_position, SkyDirection), (
-            "sky_position must be SkyDirection"
-        )
+        if not isinstance(sky_position, SkyDirection):
+            raise TypeError(
+                f"sky_position must be a SkyDirection, not {type(sky_position)}"
+            )
         self._sky_position = sky_position
         self._name = self._sky_position.name
         self._position = self._sky_position.sky_coord.transform_to(frame)

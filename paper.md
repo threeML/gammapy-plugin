@@ -152,5 +152,5 @@ during development.
 
 # References
 
-[^1]: [https://github.com/gammapy/gammapy-mwl](https://github.com/gammapy/gammapy-mwl)
-[^2]: [https://data.hawc-observatory.org/datasets/crab_data/index.php](https://data.hawc-observatory.org/datasets/crab_data/index.php)
+[^1]: <https://github.com/gammapy/gammapy-mwl>
+[^2]: <https://data.hawc-observatory.org/datasets/crab_data/index.php>

@@ -10,14 +10,19 @@ authors:
   - name: Tobias Preis
     orcid: 0009-0001-7110-6764
     affiliation: 1
+  - name: J. Michael Burgess
+    orcid: 0000-0003-3345-9515
+    affiliation: 2
   - name: Sajan Kumar
     orcid: 0000-0002-5167-1221
-    affiliation: 2
+    affiliation: 3
 affiliations: 
   - name: University of Innsbruck, Department of Astrophysics and Particle Physics, Technikerstraße 25, 6020 Innsbruck, Austria
     index: 1
-  - name: Department of Physics and Astronomy, University of Maryland, College Park, Maryland 20742, USA
+  - name: Independent Researcher, Germany
     index: 2
+  - name: Department of Physics and Astronomy, University of Maryland, College Park, Maryland 20742, USA
+    index: 3
 
 date:  10 December 2026
 bibliography: paper.bib

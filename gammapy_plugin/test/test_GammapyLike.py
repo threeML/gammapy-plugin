@@ -120,6 +120,19 @@ def test_properties(rxj_test_data):
     assert isinstance(gl.gammapy_model[0], SkyModel)
 
 
+def test_number_of_data_points_respects_masks(crab_test_data):
+    gl = GammapyLike(name="masked")
+    gl.set_datasets(crab_test_data, mode="stacked")
+    dataset = gl.datasets[0]
+    n_bins = dataset.counts.data.size
+    assert gl.get_number_of_data_points() == dataset.mask.data.sum()
+    assert gl.get_number_of_data_points() < n_bins
+
+    dataset.mask_safe = None
+    dataset.mask_fit = None
+    assert gl.get_number_of_data_points() == n_bins
+
+
 def test_parameter_sync_does_not_write_back(crab_test_data):
     pl = Powerlaw()
     pl.piv.value = 1.45e9

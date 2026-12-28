@@ -76,11 +76,6 @@ class GammapyLike(PluginPrototype):
                 " file. If not this will likely fail"
             )
             datasets = Datasets.read(datasets)
-            self._datasets = datasets
-            if mode == "stacked":
-                self._datasets = Datasets(
-                    self._datasets.stack_reduce(name=stacked_name)
-                )
 
         if isinstance(datasets, list):
             self._datasets = Datasets()
@@ -121,7 +116,9 @@ class GammapyLike(PluginPrototype):
         elif sources is None:
             self._sources = None
         else:
-            raise ValueError("")
+            raise ValueError(
+                f"sources must be a str, a list of str or None, not {type(sources)}"
+            )
 
     def set_model(
         self,
@@ -273,9 +270,15 @@ class GammapyLike(PluginPrototype):
 
     def get_number_of_data_points(self) -> np.int64:
         """
-        Return the number of data points in the datasets.
+        Return the number of data points used in the fit, i.e. the bins not
+        excluded by the datasets' safe and fit masks.
         """
-        return np.sum([np.prod(d.counts.data.shape) for d in self._datasets])
+        return np.sum(
+            [
+                d.counts.data.size if d.mask is None else np.sum(d.mask.data)
+                for d in self._datasets
+            ]
+        )
 
     @property
     def datasets(self) -> Datasets:

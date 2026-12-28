@@ -25,16 +25,16 @@ bibliography: paper.bib
 
 # Summary
 A model that explains an astronomical source at one wavelength may fail at another.
-Combining observations from different instruments helps astrophysicsists distinguish
-between explanations for the source's emission.
+Combining observations from different instruments helps astrophysicists distinguish
+between competing explanations for the source's emission.
 
 `gammapy-plugin` connects `gammapy`, a Python package for gamma-ray astronomy
 [@gammapy], to `threeML`, a framework for joint statistical analysis [@threeML].
 Researchers can use it to analyze observations from imaging atmospheric Cherenkov
-telescopes alongside data from different instruments handled by other `threeML` plugins.
-Each plugin provides an interface to an official analysis tool using the instrument specific
-description of how the instrument responds to the source, while
-`threeML` then uses the combined observations to constrain a shared source model.
+telescopes (IACTs) alongside data from other instruments handled by other `threeML` plugins.
+Each plugin wraps an instrument's official analysis tool and its instrument-specific
+response, and `threeML` combines the resulting likelihoods to constrain a shared
+source model.
 
 # Statement of need
 Whether the parameters are fitted or sampled, the likelihood for each dataset must
@@ -46,8 +46,8 @@ each energy bin and may retain less information than the
 original data-space likelihood. For count data, forward folding instead brings
 the model into measurement space: the photon spectrum is folded through the
 instrument response to predict counts, which are compared directly with the
-observations. This avoids attempting a third option which is to invert a
-generally non-invertible response, called unfolding.
+observations. It also avoids the third option, unfolding, which requires
+inverting a generally non-invertible response.
 
 The target users of `gammapy-plugin` are researchers who prepare gamma-ray
 datasets with `gammapy` and wish to include them in `threeML` analyses. The package
@@ -56,8 +56,8 @@ with `astromodels` [@astromodels], which `threeML` uses for inference. Its purpo
 not to replace either framework, but to make their capabilities available in a
 shared workflow. One scientific application is constraining high-energy emission
 components using gamma-ray observations together with measurements at other
-wavelengths, e.g. determining the contributions from synchrotron and inverse Compton
-emission in pulsar wind nebulae and using the combined measurements to help
+wavelengths. For example, in pulsar wind nebulae the combined measurements can
+determine the contributions from synchrotron and inverse Compton emission and help
 constrain the nebular magnetic field.
 
 # State of the field
@@ -66,15 +66,15 @@ observations that can be analyzed jointly within `gammapy`. In this approach,
 each observation must be represented by a `gammapy` dataset, with instrument-response
 evaluation and likelihood calculations implemented through that dataset interface.
 Supporting an instrument whose response or data representation does not map readily
-onto the existing structures can therefore require substantial adaptation or is limited
+onto the existing structures can therefore require substantial adaptation or be limited
 to approximations.
 
 `threeML` places the common interface at the likelihood level [@threeML]. Each
 plugin can retain its own data representation and response calculations while
 evaluating a likelihood contribution for a shared source model. Examples include
-`BALROG` [@balrog] for Fermi/GBM, which is used to localize Gamma-ray bursts and 
-recalculates the response of the non-imaging instrument for every new position in the 
-sky in the sampling process, and `PySPI` [@pyspi] for INTEGRAL/SPI.
+`BALROG` [@balrog] for Fermi/GBM, which is used to localize gamma-ray bursts and
+recalculates the response of the non-imaging instrument for every new sky position
+during sampling, and `PySPI` [@pyspi] for INTEGRAL/SPI.
 The COSI mission's high-level analysis software, `cosipy` [@cosipy],
 similarly integrates with `threeML`
 for joint analyses. `gammapy-plugin` brings `gammapy` datasets into this
@@ -99,7 +99,7 @@ parameter values, units, and conventions across the two frameworks. Model
 translation and parameter synchronization, rather than a new response or
 inference algorithm, are therefore the central responsibilities of the package.
 
-A converter exposes `astromodels` source models  through `gammapy`'s model interfaces. 
+A converter exposes `astromodels` source models through `gammapy`'s model interfaces. 
 Linked parameters also propagate changes
 made in the converted `gammapy` model back to the corresponding `astromodels` 
 parameters, including conversion between compatible units. This permits an `astromodels`
@@ -112,7 +112,7 @@ catalog-based model construction in `threeML`.
 
 # Research impact statement
 The repository includes a worked notebook that demonstrates a joint Bayesian fit
-to public HAWC (accquired from [^2]) and H.E.S.S. (from the H.E.S.S. First Public Data
+to public HAWC[^2] and H.E.S.S. (from the H.E.S.S. First Public Data
 Release [@hess-dl3dr1]) observations of the Crab Nebula. The HAWC Accelerated Likelihood
 plugin (`HAL`) [@hal] evaluates the HAWC likelihood, and `gammapy` evaluates the 
 H.E.S.S. likelihood through `gammapy-plugin`. `threeML` combines the two likelihoods to
@@ -123,24 +123,24 @@ A Crab Nebula fit compares the fitted power-law spectral index obtained with a
 converted `astromodels` model against that obtained with a native `gammapy`
 model. Bayesian spectral tests for the Crab Nebula and
 PKS 2155-304 compare inferred power-law indices and normalizations against
-reference values from a previous validation of the same data analyzed with `gammapy` 
-against proven IACT analysis tools [@gammapy-val]. 
+reference values from @gammapy-val, which validated `gammapy` analyses of the same
+data against established IACT analysis tools.
 
 # AI usage disclosure
-GitHub Copilot was used to assist with documentation, modifications and optimization to
+GitHub Copilot was used to assist with documentation, modification and optimization of
 existing code, and implementation of new features. OpenAI GPT-6.2 Sol, accessed through
 OpenCode, was used to analyze and revise the language and structure of this
 manuscript.
 
-The authors of the code remain responsible for the accuracy, originality, licensing, and
+The authors remain responsible for the accuracy, originality, licensing, and
 ethical and legal compliance of the submitted materials. Changes to the main branch
 of the repository require a pull request that is reviewed by a human member of the
 `threeML` team before merging.
 
 # Acknowledgements
-We are greateful for the contributions of Anjana Talluri in the early stages of the 
-project and for Nicola Omodei and Niccoló di Lalla for insightful conversations during
-the development process.
+We are grateful to Anjana Talluri for contributions in the early stages of the
+project, and to Nicola Omodei and Niccolò di Lalla for insightful conversations
+during development.
 
 # References
 

@@ -1,3 +1,5 @@
+jats/
+paper.pdf
 docs/notebooks/*
 docs/md_docs/chains
 examples/*_run

@@ -119,8 +119,8 @@ catalog-based model construction in `threeML`.
 
 # Research impact statement
 The repository includes a worked notebook that demonstrates a joint Bayesian fit
-to public HAWC[^2] and H.E.S.S. (from the H.E.S.S. First Public Data
-Release [@hess-dl3dr1]) observations of the Crab Nebula. The HAWC Accelerated Likelihood
+to public observations of the Crab Nebula by HAWC[^2] [@Abeysekara2017] and by
+H.E.S.S., from its First Public Data Release [@hess-dl3dr1]. The HAWC Accelerated Likelihood
 plugin (`HAL`) [@hal] evaluates the HAWC likelihood, and `gammapy` evaluates the 
 H.E.S.S. likelihood through `gammapy-plugin`. `threeML` combines the two likelihoods to
 fit a shared spectral model.

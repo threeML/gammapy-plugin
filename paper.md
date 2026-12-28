@@ -126,12 +126,13 @@ H.E.S.S. likelihood through `gammapy-plugin`. `threeML` combines the two likelih
 fit a shared spectral model.
 
 Validation combines unit tests of the interface with end-to-end spectral tests.
-A Crab Nebula fit compares the fitted power-law spectral index obtained with a
-converted `astromodels` model against that obtained with a native `gammapy`
-model. Bayesian spectral tests for the Crab Nebula and
-PKS 2155-304 compare inferred power-law indices and normalizations against
-reference values from @gammapy-val, which validated `gammapy` analyses of the same
-data against established IACT analysis tools.
+For the Crab Nebula, the power-law index fitted with a converted `astromodels`
+model agrees with that of a native `gammapy` model to within 0.1%. Bayesian
+spectral tests for the Crab Nebula and PKS 2155-304 recover the reference
+power-law indices of $2.63 \pm 0.07$ and $3.46 \pm 0.25$, as well as the
+normalizations, within the $1\sigma$ uncertainties reported by @gammapy-val,
+which validated `gammapy` analyses of the same data against established IACT
+analysis tools.
 
 # AI usage disclosure
 GitHub Copilot was used to assist with documentation, modification and optimization of

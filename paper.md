@@ -36,7 +36,7 @@ between competing explanations for the source's emission.
 `gammapy-plugin` connects `gammapy`, a Python package for gamma-ray astronomy
 [@gammapy], to `threeML`, a framework for joint statistical analysis [@threeML].
 Researchers can use it to analyze observations from imaging atmospheric Cherenkov
-telescopes (IACTs) alongside data from other instruments handled by other `threeML` plugins.
+telescopes (IACTs) alongside data from other instruments, each handled by its own `threeML` plugin.
 Each plugin wraps an instrument's official analysis tool and its instrument-specific
 response, and `threeML` combines the resulting likelihoods to constrain a shared
 source model.

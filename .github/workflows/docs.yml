@@ -11,9 +11,10 @@ on:
       - dev
   release:
 
+# This workflow runs pull-request code, so the token is read-only by default.
+# The pages job requests the permissions it needs itself.
 permissions:
-  contents: write       # 'write' access to repository contents
-  pull-requests: write  # 'write' access to pull requests
+  contents: read
 
 jobs:
   build-notebooks:
@@ -30,7 +31,7 @@ jobs:
         with:
             activate-environment: "docs_env"
             auto-activate-base: false
-            miniforge-version: latest
+            miniforge-version: "26.11.0-0"
             python-version: "3.13"
             auto-update-conda: true
             environment-file: "ci/environment_docs.yml"
@@ -73,13 +74,13 @@ jobs:
       - name: Trigger RTD 
         shell: bash -l {0}
         run: |
+          # build the JSON with jq so the branch name cannot inject fields
+          jq -n --arg branch "$BRANCH" '{branch: $branch}' |
           curl -X POST \
             "https://app.readthedocs.org/api/v3/projects/gammapy-plugin/versions/${PR_NUMBER}/builds/" \
             -H "Authorization: Token $TOKEN" \
             -H "Content-Type: application/json" \
-            -d "{
-              \"branch\": \"${BRANCH}\"
-            }"
+            --data-binary @-
 
         env:
           TOKEN: ${{ secrets.RTD_API }}

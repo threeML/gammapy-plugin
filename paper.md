@@ -53,6 +53,8 @@ the model into measurement space: the photon spectrum is folded through the
 instrument response to predict counts, which are compared directly with the
 observations. It also avoids the third option, unfolding, which requires
 inverting a generally non-invertible response.
+`gammapy-plugin` enables forward-folded likelihoods of `gammapy` datasets within 
+`threeML`.
 
 The target users of `gammapy-plugin` are researchers who prepare gamma-ray
 datasets with `gammapy` and wish to include them in `threeML` analyses. The package

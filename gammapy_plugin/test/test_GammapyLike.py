@@ -7,6 +7,7 @@ from gammapy.modeling.models import FoVBackgroundModel, SkyModel
 
 from gammapy_plugin.converter import AstromodelConverter
 from gammapy_plugin.gammapy_like import GammapyLike
+from gammapy_plugin.models.parameters import ParameterWrapped
 
 
 def test_set_datasets_stacked(rxj_test_data):
@@ -117,3 +118,31 @@ def test_properties(rxj_test_data):
     assert gl.astromodel_converter == conv
     assert gl.frame == "icrs"
     assert isinstance(gl.gammapy_model[0], SkyModel)
+
+
+def test_parameter_sync_does_not_write_back(crab_test_data):
+    pl = Powerlaw()
+    pl.piv.value = 1.45e9
+    pl.piv.free = False
+    model = Model(PointSource("crab", ra=83.633, dec=22.014, spectral_shape=pl))
+    gl = GammapyLike(name="sync")
+    gl.set_datasets(crab_test_data, mode="stacked")
+    gl.set_model(model)
+
+    writes = []
+    original_sync = ParameterWrapped._sync_to_astromodels
+
+    def record(self):
+        writes.append(self.name)
+        original_sync(self)
+
+    ParameterWrapped._sync_to_astromodels = record
+    try:
+        pl.K.value = 2e-20
+        gl.get_log_like()
+    finally:
+        ParameterWrapped._sync_to_astromodels = original_sync
+
+    assert writes == []
+    gp_k = gl.gammapy_model["crab"].spectral_model.parameters[pl.K.path]
+    assert gp_k.value == pytest.approx(2e-20 * 1e9)

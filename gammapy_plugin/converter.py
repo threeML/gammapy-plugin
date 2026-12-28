@@ -186,7 +186,7 @@ class SourceConverter:
     def _update_parameters(self) -> None:
         """Synchronize free parameter values from astromodels to Gammapy."""
         for gammapy_parameter, astromodels_parameter, factor in self._parameter_updates:
-            gammapy_parameter.value = astromodels_parameter.value * factor
+            gammapy_parameter.set_from_astromodels(astromodels_parameter.value * factor)
 
     def _convert_spectral_model(self) -> None:
         """Convert the spectral model of the source."""

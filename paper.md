@@ -130,7 +130,7 @@ data against established IACT analysis tools.
 GitHub Copilot was used to assist with documentation, modification and optimization of
 existing code, and implementation of new features. OpenAI GPT-6.2 Sol, accessed through
 OpenCode, was used to analyze and revise the language and structure of this
-manuscript.
+manuscript, as was Claude Opus 5.5 (Anthropic), accessed through Claude Code.
 
 The authors remain responsible for the accuracy, originality, licensing, and
 ethical and legal compliance of the submitted materials. Changes to the main branch

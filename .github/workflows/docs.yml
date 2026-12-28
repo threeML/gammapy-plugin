@@ -20,13 +20,13 @@ jobs:
     name: "Build the notebooks for the docs"
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Set SHA
         run: |
           SHA="${{ github.event.pull_request.head.sha || github.sha }}"
           echo "SHA=$SHA" >> "$GITHUB_ENV"
       - name: "Setup Conda"
-        uses: conda-incubator/setup-miniconda@v4
+        uses: conda-incubator/setup-miniconda@be893c923ea9cf1cf7cd510fbdde27c7e18cbdcb # v4.1.0
         with:
             activate-environment: "docs_env"
             auto-activate-base: false
@@ -54,7 +54,7 @@ jobs:
           mv docs/md_docs/*.ipynb docs/notebooks
           echo "Next - uploading artifacts for sha ${SHA}"
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: notebooks-for-${{ env.SHA }}
           path: docs/notebooks
@@ -64,7 +64,7 @@ jobs:
         run: |
           sphinx-apidoc -T gammapy_plugin -o docs/api
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: api_stubs-for-${{ env.SHA }}
           path: docs/api
@@ -97,7 +97,7 @@ jobs:
       pages: write
       id-token: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set SHA
         run: |
@@ -105,21 +105,21 @@ jobs:
           echo "SHA=$SHA" >> "$GITHUB_ENV"
 
       - name: Install pandoc
-        uses: pandoc/actions/setup@v1
+        uses: pandoc/actions/setup@86321b6dd4675f5014c611e05088e10d4939e09e # v1.1.1
 
       - name: Get Notebooks
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: notebooks-for-${{ env.SHA }}
           path: docs/notebooks
 
       - name: Get API stubs
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: api_stubs-for-${{ env.SHA }}
           path: docs/api
 
       - id: deployment
-        uses: sphinx-notes/pages@v3
+        uses: sphinx-notes/pages@3b962c125b2db7b1f5194d949873fa46d6101d0f # 3.7
         with:
           checkout: false

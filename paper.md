@@ -147,7 +147,7 @@ of the repository require a pull request that is reviewed by a human member of t
 
 # Acknowledgements
 We are grateful to Anjana Talluri for contributions in the early stages of the
-project, and to Nicola Omodei and Niccolò di Lalla for insightful conversations
+project, and to Nicola Omodei and Niccolò Di Lalla for insightful conversations
 during development.
 
 # References

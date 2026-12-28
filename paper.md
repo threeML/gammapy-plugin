@@ -48,8 +48,8 @@ space of the model or the counts space of the instrument. One option is to
 estimate flux points from the observations and compare them with the model in
 photon space. Flux points typically assume a reference spectral shape within
 each energy bin and may retain less information than the
-original data-space likelihood. For count data, forward folding instead brings
-the model into measurement space: the photon spectrum is folded through the
+original counts-space likelihood. For count data, forward folding instead brings
+the model into counts space: the photon spectrum is folded through the
 instrument response to predict counts, which are compared directly with the
 observations. It also avoids the third option, unfolding, which requires
 inverting a generally non-invertible response.

@@ -1,3 +1,5 @@
+from itertools import pairwise
+
 import astropy.units as u
 import numpy as np
 import pytest
@@ -10,6 +12,16 @@ from gammapy_plugin.models import (
     SpatialModelConverted,
     SpectralModelConverted,
 )
+
+
+def _per_bin_integral(functions, edges, unit):
+    return u.Quantity(
+        [
+            sum(f.integrate(lo, hi).to_value(unit) for f in functions)
+            for lo, hi in pairwise(edges)
+        ],
+        unit,
+    )
 
 
 def test_spectral_model_converted():
@@ -121,18 +133,28 @@ def test_spectral_model_integral_numeric_fallback():
 
     edges = np.geomspace(0.5, 50, 11) * u.TeV
     result = spec.integral(edges[:-1], edges[1:])
-    expected = u.Quantity(
-        [
-            lp.integrate(lo, hi).to_value(spec._integral_unit)
-            for lo, hi in zip(edges[:-1], edges[1:], strict=True)
-        ],
-        spec._integral_unit,
-    )
+    expected = _per_bin_integral([lp], edges, spec._integral_unit)
     assert result.unit == spec._integral_unit
     assert np.allclose(result.value, expected.value, rtol=1e-4)
 
     # gammapy integration options are accepted, not passed on to scipy
     spec.integral(edges[:-1], edges[1:], ndecade=50)
+
+
+def test_spectral_model_integral_composite_function():
+    pl1 = Powerlaw()
+    pl2 = Powerlaw()
+    pl2.index.value = -2.5
+    composite = pl1 + pl2
+    composite.set_units(u.keV, u.Unit("keV-1 cm-2 s-1"))
+    spec = SpectralModelConverted(composite)
+
+    edges = np.geomspace(0.5, 50, 11) * u.TeV
+    result = spec.integral(edges[:-1], edges[1:])
+    pl1.set_units(u.keV, u.Unit("keV-1 cm-2 s-1"))
+    pl2.set_units(u.keV, u.Unit("keV-1 cm-2 s-1"))
+    expected = _per_bin_integral([pl1, pl2], edges, spec._integral_unit)
+    assert np.allclose(result.value, expected.value, rtol=1e-4)
 
 
 def test_spatial_model_converted():

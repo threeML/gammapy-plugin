@@ -216,11 +216,11 @@ class SpectralModelConverted(SpectralModel):
 
         total = 0.0
         for function in functions:
-            if type(function).integral is Function1D.integral:
-                return None
+            # composite functions have no integral and no units of their own
+            analytic = getattr(type(function), "integral", Function1D.integral)
             x_unit = getattr(function, "x_unit", None)
             y_unit = getattr(function, "y_unit", None)
-            if x_unit is None or y_unit is None:
+            if analytic is Function1D.integral or x_unit is None or y_unit is None:
                 return None
 
             lower, upper = np.broadcast_arrays(

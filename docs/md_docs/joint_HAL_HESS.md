@@ -33,22 +33,59 @@ First we are gonna download the public Crab data from the HAWC website.
 ```python
 %matplotlib inline
 
-import requests
-import shutil
+import hashlib
 import os
+import warnings
+
+import requests
+
+HAWC_URL = "https://data.hawc-observatory.org/datasets/crab_data/public_data/crab_2017/"
+# SHA-256 checksums of the public files, so a corrupted or tampered download is
+# never used
+HAWC_SHA256 = {
+    "HAWC_9bin_507days_crab_data.hd5": (
+        "bcec1fa800283604e655921983f617960c84e2c2d1733117a057d6331be192f4"
+    ),
+    "HAWC_9bin_507days_crab_response.hd5": (
+        "4e5ca3bbcf3d43b4a0eef2ad0c8daf0ed3b1706aa8f2bf97799d89ce7a39e1a2"
+    ),
+}
+
+
+def sha256sum(path):
+    digest = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def download(url):
+    try:
+        req = requests.get(url, timeout=60)
+    except requests.exceptions.SSLError:
+        # The HAWC server does not send its intermediate certificate, so the
+        # TLS chain cannot be verified with the default CA bundle. The SHA-256
+        # check below guarantees the file content instead.
+        warnings.warn("Could not verify the TLS certificate, relying on SHA-256")
+        req = requests.get(url, timeout=60, verify=False)
+    req.raise_for_status()
+    return req.content
 
 
 def get_hawc_file(filename, odir="./", overwrite=False):
+    path = os.path.join(odir, filename)
+    expected = HAWC_SHA256[filename]
 
-    if overwrite or not os.path.exists(odir + filename):
-        url = "https://data.hawc-observatory.org/datasets/crab_data/public_data/crab_2017/"
+    if overwrite or not os.path.exists(path) or sha256sum(path) != expected:
+        content = download(HAWC_URL + filename)
+        if hashlib.sha256(content).hexdigest() != expected:
+            raise RuntimeError(f"Checksum mismatch for downloaded {filename}")
+        with open(path + ".part", "wb") as f:
+            f.write(content)
+        os.replace(path + ".part", path)
 
-        req = requests.get(url + filename, verify=False, stream=True)
-        req.raw.decode_content = True
-        with open(odir + filename, "wb") as f:
-            shutil.copyfileobj(req.raw, f)
-
-    return odir + filename
+    return path
 
 
 maptree = "HAWC_9bin_507days_crab_data.hd5"

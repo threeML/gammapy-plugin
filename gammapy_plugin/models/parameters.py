@@ -28,6 +28,14 @@ class ParameterWrapped(Parameter):
         value = self.quantity.to_value(self._am_parameter.unit)
         self._am_parameter.value = value
 
+    def set_from_astromodels(self, val):
+        """Set the value coming from the bound astromodels parameter.
+
+        Unlike the ``value`` setter, this does not write the value back to
+        astromodels, which would be a redundant round trip through the units.
+        """
+        Parameter.value.fset(self, val)
+
     @Parameter.value.setter
     def value(self, val):
         Parameter.value.fset(self, val)

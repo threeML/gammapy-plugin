@@ -1,3 +1,5 @@
+from unittest.mock import Mock
+
 import pytest
 from astromodels.core.model import Model
 from astromodels.functions import Powerlaw
@@ -133,7 +135,7 @@ def test_number_of_data_points_respects_masks(crab_test_data):
     assert gl.get_number_of_data_points() == n_bins
 
 
-def test_parameter_sync_does_not_write_back(crab_test_data):
+def test_parameter_sync_does_not_write_back(crab_test_data, monkeypatch):
     pl = Powerlaw()
     pl.piv.value = 1.45e9
     pl.piv.free = False
@@ -142,20 +144,11 @@ def test_parameter_sync_does_not_write_back(crab_test_data):
     gl.set_datasets(crab_test_data, mode="stacked")
     gl.set_model(model)
 
-    writes = []
-    original_sync = ParameterWrapped._sync_to_astromodels
+    sync = Mock()
+    monkeypatch.setattr(ParameterWrapped, "_sync_to_astromodels", sync)
+    pl.K.value = 2e-20
+    gl.get_log_like()
 
-    def record(self):
-        writes.append(self.name)
-        original_sync(self)
-
-    ParameterWrapped._sync_to_astromodels = record
-    try:
-        pl.K.value = 2e-20
-        gl.get_log_like()
-    finally:
-        ParameterWrapped._sync_to_astromodels = original_sync
-
-    assert writes == []
+    sync.assert_not_called()
     gp_k = gl.gammapy_model["crab"].spectral_model.parameters[pl.K.path]
     assert gp_k.value == pytest.approx(2e-20 * 1e9)

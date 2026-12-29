@@ -1,5 +1,6 @@
 import astropy.units as u
 import numpy as np
+import pytest
 from astromodels.core.model import Model
 from astromodels.core.spectral_component import SpectralComponent
 from astromodels.functions import Powerlaw
@@ -79,3 +80,8 @@ def test_composite():
     model = Model(ps)
     conv = AstromodelConverter(model, frame="icrs")
     assert conv.converted_sources
+
+
+def test_astromodel_converter_rejects_non_model():
+    with pytest.raises(TypeError):
+        AstromodelConverter("a string")

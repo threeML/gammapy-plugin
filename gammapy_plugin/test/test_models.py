@@ -1,10 +1,16 @@
 from itertools import pairwise
+from unittest.mock import Mock
 
 import astropy.units as u
 import numpy as np
 import pytest
 from astromodels.core.sky_direction import SkyDirection
-from astromodels.functions import Gaussian_on_sphere, Log_parabola, Powerlaw
+from astromodels.functions import (
+    Gaussian_on_sphere,
+    Log_parabola,
+    Powerlaw,
+    StepFunction,
+)
 from gammapy.modeling.models import SpectralModel
 
 from gammapy_plugin.models import (
@@ -63,6 +69,16 @@ def test_spectral_model_converted():
         pl2 = Powerlaw()
         pl2.set_units(u.TeV, None)
         spec_comps = SpectralModelConverted([pl1, pl2])
+    with pytest.raises(u.UnitConversionError):
+        pl2 = Powerlaw()
+        pl2.set_units(u.s, u.Unit("TeV-1 cm-2 s-1"))
+        spec_comps = SpectralModelConverted([pl1, pl2])
+    with pytest.raises(u.UnitConversionError):
+        pl2 = Powerlaw()
+        pl2.set_units(u.TeV, u.Unit("cm-2 s-1"))
+        spec_comps = SpectralModelConverted([pl1, pl2])
+    with pytest.raises(TypeError):
+        SpectralModelConverted([pl1, "a string"])
     with pytest.raises(NotImplementedError):
         string = "a string"
         SpectralModelConverted(string)
@@ -114,13 +130,12 @@ def test_spectral_model_integral_uses_vectorised_analytic_integral(monkeypatch):
     pl.set_units(u.keV, u.Unit("keV-1 cm-2 s-1"))
     spec = SpectralModelConverted(pl)
 
-    def no_numeric(*args, **kwargs):
-        raise AssertionError("numerical integration used for a power law")
-
-    monkeypatch.setattr(SpectralModel, "integral", no_numeric)
+    numeric = Mock()
+    monkeypatch.setattr(SpectralModel, "integral", numeric)
     edges = np.geomspace(0.1, 100, 21) * u.TeV
     result = spec.integral(edges[:-1], edges[1:])
     assert result.shape == (20,)
+    numeric.assert_not_called()
 
 
 def test_spectral_model_integral_numeric_fallback():
@@ -157,6 +172,33 @@ def test_spectral_model_integral_composite_function():
     assert np.allclose(result.value, expected.value, rtol=1e-4)
 
 
+def test_spectral_model_integral_scalar_only_analytic_integral():
+    # StepFunction.integral uses `if a > b`, which fails on arrays
+    step = StepFunction()
+    step.set_units(u.keV, u.Unit("keV-1 cm-2 s-1"))
+    step.upper_bound.value = 1e12
+    spec = SpectralModelConverted(step)
+
+    edges = np.geomspace(0.5, 50, 11) * u.TeV
+    assert spec._analytic_integral(edges[:-1], edges[1:]) is None
+    result = spec.integral(edges[:-1], edges[1:])
+    expected = _per_bin_integral([step], edges, spec._integral_unit)
+    assert np.allclose(result.value, expected.value, rtol=1e-4)
+
+
+def test_spectral_model_integral_wrong_shape_falls_back():
+    pl = Powerlaw()
+    pl.set_units(u.keV, u.Unit("keV-1 cm-2 s-1"))
+    spec = SpectralModelConverted(pl)
+    edges = np.geomspace(0.5, 50, 11) * u.TeV
+    expected = _per_bin_integral([pl], edges, spec._integral_unit)
+
+    pl.integral = lambda a, b: 1.0
+    assert spec._analytic_integral(edges[:-1], edges[1:]) is None
+    result = spec.integral(edges[:-1], edges[1:])
+    assert np.allclose(result.value, expected.value, rtol=1e-4)
+
+
 def test_spatial_model_converted():
     gauss = Gaussian_on_sphere()
     from astromodels.core.parameter_transformation import LogarithmicTransformation
@@ -164,6 +206,8 @@ def test_spatial_model_converted():
     gauss.sigma.value = 1.0
     gauss.sigma._transformation = LogarithmicTransformation()
     SpatialModelConverted(gauss)
+    with pytest.raises(TypeError):
+        SpatialModelConverted("a string")
     # FIXME:
 
 
@@ -173,3 +217,5 @@ def test_point_spatial_model_converted():
     PointSourceModelConverted(sd, frame="icrs")
     with pytest.raises(NotImplementedError):
         PointSourceModelConverted(sd, frame="fk5")
+    with pytest.raises(TypeError):
+        PointSourceModelConverted("a string", frame="icrs")
